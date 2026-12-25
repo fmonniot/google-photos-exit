@@ -1,0 +1,90 @@
+{
+  "name": "google-photos-exit",
+  "productName": "Google Photos Exit",
+  "version": "0.1.0",
+  "description": "Move your Google Photos into a folder on your own computer",
+  "author": "fmonniot <fmonniot@users.noreply.github.com>",
+  "homepage": "https://github.com/fmonniot/google-photos-exit",
+  "private": true,
+  "type": "module",
+  "desktopName": "google-photos-exit.desktop",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:ui": "node test/ui/run.js",
+    "dist": "electron-builder --publish never"
+  },
+  "engines": {
+    "node": ">=22.2"
+  },
+  "dependencies": {
+    "exifr": "^7.1.3",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1",
+    "yazl": "^3.3.1"
+  },
+  "build": {
+    "appId": "io.github.fmonniot.google-photos-exit",
+    "productName": "Google Photos Exit",
+    "artifactName": "Google-Photos-Exit-${os}.${ext}",
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.photography",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "category": "Graphics",
+      "executableName": "google-photos-exit",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}
