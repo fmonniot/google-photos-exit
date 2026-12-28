@@ -1,0 +1,70 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: Linux, app: dist/linux-unpacked/google-photos-exit }
+          - { os: windows-latest, name: Windows, app: 'dist/win-unpacked/Google Photos Exit.exe' }
+          - { os: macos-latest, name: Mac, app: 'dist/mac-universal/Google Photos Exit.app/Contents/MacOS/Google Photos Exit' }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Use the packaged app from start to finish
+        if: runner.os != 'Linux'
+        run: node test/ui/run.js "${{ matrix.app }}"
+      - name: Use the packaged app from start to finish (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1280x1024x24" node test/ui/run.js "${{ matrix.app }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.name }}-screenshots
+          path: test/ui/shots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - run: gh release create "$GITHUB_REF_NAME" files/Linux/* files/Mac/* files/Windows/* --repo "$GITHUB_REPOSITORY" --title "Google Photos Exit $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
