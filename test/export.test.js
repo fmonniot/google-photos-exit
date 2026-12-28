@@ -9,7 +9,7 @@ import { fakeGoogle } from './fake-google.js';
 import { jpeg, tmp, tree, video, zipOf } from './helpers.js';
 
 process.env.GPE_TEST_HOME = await tmp();
-process.env.GPE_TEST_BROWSER_ARGS ??= process.platform === 'linux' ? '--headless=new --no-sandbox' : '--headless=new';
+process.env.GPE_TEST_BROWSER_ARGS ??= { linux: '--headless=new --no-sandbox', win32: '' }[process.platform] ?? '--headless=new'; // Windows closes a program through its window, so there has to be one
 
 const at = (iso) => Date.parse(iso);
 const edited = jpeg('cropped');

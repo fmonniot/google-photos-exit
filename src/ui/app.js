@@ -177,7 +177,7 @@ function working() {
   const g = state.progress ?? {};
   const phase = state.busy === 'signin' || state.busy === 'forget' ? state.busy : state.busy === 'verify' ? 'verifying' : PHASES[g.phase] ? g.phase : 'looking';
   const [title, explanation] = PHASES[phase];
-  if (phase === 'signin') return [el('h1', {}, title), p(explanation), row(btn('I can see my photos', () => api.signedIn(), true))];
+  if (phase === 'signin') return [el('h1', {}, title), p(explanation), row(btn(state.stopping ? 'One moment…' : 'I can see my photos', () => { state.stopping = true; api.signedIn(); render(); }, true, state.stopping))];
   const known = g.totalBytes > 0;
   const bar = el('progress', { max: 1, 'aria-label': 'Progress' });
   if (known) bar.value = Math.min(1, g.doneBytes / g.totalBytes);

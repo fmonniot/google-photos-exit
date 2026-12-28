@@ -60,9 +60,10 @@ async function waitFor(promise, ms) {
 /** Asks the browser to quit, as closing its last window would, so that it saves the sign-in. */
 export async function quit(child) {
   if (child.exitCode !== null || child.signalCode !== null) return;
-  if (process.platform === 'win32') await new Promise((r) => { execFile('taskkill', ['/PID', String(child.pid), '/T'], r); });
+  if (process.platform === 'win32') await new Promise((r) => { execFile('taskkill', ['/PID', String(child.pid)], r); });
   else child.kill('SIGTERM');
-  if (!await waitFor(child.exited, 10000)) { child.kill('SIGKILL'); await waitFor(child.exited, 5000); }
+  // A browser that does not listen still writes the sign-in to disk every 30 seconds. Do not cut that off.
+  if (!await waitFor(child.exited, 40000)) { child.kill('SIGKILL'); await waitFor(child.exited, 5000); }
 }
 
 /** Talks to a browser over the private pipe it was started with. No network port is opened. */
